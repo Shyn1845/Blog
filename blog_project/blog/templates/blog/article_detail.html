@@ -1,0 +1,81 @@
+{% extends "blog/base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+
+    <article class="bg-white rounded shadow-sm p-4 mb-4">
+        {% if article.category %}
+            <span class="badge badge-category mb-2">{{ article.category.name }}</span>
+        {% endif %}
+        <h1 style>{{ article.title }}</h1>
+        <div class="text-muted small mb-3">
+            Автор: <strong>{{ article.author.username }}</strong> ·
+            {{ article.published_at|date:"d.m.Y H:i" }}
+        </div>
+
+        {% if article.image %}
+            <img src="{{ article.image.url }}" class="img-fluid rounded mb-4" alt="">
+        {% endif %}
+
+        <div style="line-height:1.8; font-size:1.05rem;">{{ article.content|linebreaks }}</div>
+
+        <div class="mt-4 d-flex align-items-center gap-3">
+            <button id="like-btn" class="btn btn-outline-danger btn-sm"
+                    data-pk="{{ article.pk }}"
+                    {% if not user.is_authenticated %}disabled{% endif %}>
+                ❤️ <span id="like-count">{{ article.total_likes }}</span>
+            </button>
+            {% if user == article.author %}
+                <a href="{% url 'blog:article_edit' article.pk %}" class="btn btn-outline-secondary btn-sm">✏ Редактировать</a>
+                <a href="{% url 'blog:article_delete' article.pk %}" class="btn btn-outline-danger btn-sm">🗑 Удалить</a>
+            {% endif %}
+        </div>
+    </article>
+
+    <section class="bg-white rounded shadow-sm p-4 mb-4">
+        <h4>Комментарии ({{ comments.count }})</h4>
+        {% for comment in comments %}
+        <div class="border-bottom py-3">
+            <strong>{{ comment.author.username }}</strong>
+            <small class="text-muted ms-2">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+            <p class="mb-0 mt-1">{{ comment.text }}</p>
+        </div>
+        {% empty %}
+        <p class="text-muted">Комментариев пока нет.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+        <form method="post" class="mt-3">
+            {% csrf_token %}
+            {{ form.text }}
+            <button type="submit" class="btn btn-primary btn-sm mt-2">Отправить</button>
+        </form>
+        {% else %}
+        <p class="mt-3 text-muted">
+            <a href="{% url 'blog:login' %}">Войдите</a>, чтобы оставить комментарий.
+        </p>
+        {% endif %}
+    </section>
+
+    <a href="{% url 'blog:article_list' %}" class="text-decoration-none text-muted">← Все статьи</a>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("like-btn")?.addEventListener("click", function() {
+    fetch("{% url 'blog:like_article' article.pk %}", {
+        method: "POST",
+        headers: {"X-CSRFToken": "{{ csrf_token }}"}
+    })
+    .then(r => r.json())
+    .then(data => {
+        document.getElementById("like-count").textContent = data.total_likes;
+        this.classList.toggle("btn-danger", data.liked);
+        this.classList.toggle("btn-outline-danger", !data.liked);
+    });
+});
+</script>
+{% endblock %}

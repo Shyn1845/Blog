@@ -1,0 +1,31 @@
+body {
+    font-family: Arial;
+    background-color: #f2f2f2;
+    margin: 20px;
+}
+
+h1 {
+    color: darkblue;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;}
+
+.task {
+    color: green;
+    font-size: 20px;
+}
+
+.navbar {
+    background: #222;
+    padding: 10px;
+}
+
+.navbar a {
+    color: white;
+    margin-right: 15px;
+    text-decoration: none;
+}
+

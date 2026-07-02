@@ -1,0 +1,71 @@
+{% extends "blog/base.html" %}
+{% block title %}Статьи{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="d-flex flex-wrap gap-2 mt-2">
+
+            {% for cat in categories %}
+            <a href="?category={{ cat.slug }}"
+               class="btn btn-sm {% if selected_category == cat.slug %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                {{ cat.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for article in articles %}
+    <div class="col">
+        <div class="card h-100">
+
+            <div class="card-body">
+                {% if article.category %}
+                    <span class="badge badge-category mb-2">{{ article.category.name }}</span>
+                {% endif %}
+                <h5 class="card-title">
+                    <a href="{{ article.get_absolute_url }}" class="text-decoration-none text-dark">
+                        {{ article.title }}
+                    </a>
+                </h5>
+                <p class="card-text text-muted small">{{ article.content|truncatewords:20 }}</p>
+            {% if article.image %}
+                <img src="{{ article.image.url }}" class="card-img-top" style="height:180px;object-fit:cover;" alt="">
+            {% endif %}
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <small class="text-muted">{{ article.author.username }} · {{ article.published_at|date:"d.m.Y" }}</small>
+                <small class="text-muted">❤ {{ article.total_likes }} · 💬 {{ article.comments.count }}</small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><p class="text-muted">Статей пока нет.</p></div>
+    {% endfor %}
+</div>
+
+<div class="mt-4">
+    {% if articles.has_other_pages %}
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if articles.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ articles.previous_page_number }}">«</a>
+                </li>
+            {% endif %}
+            {% for num in articles.paginator.page_range %}
+                <li class="page-item {% if articles.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+            {% endfor %}
+            {% if articles.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ articles.next_page_number }}">»</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

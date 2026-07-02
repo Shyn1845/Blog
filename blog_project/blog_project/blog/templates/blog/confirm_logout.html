@@ -1,0 +1,17 @@
+{% extends "blog/base.html" %}
+{% block title %}Выйти из аккаунта{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-md-6">
+    <div class="bg-white rounded shadow-sm p-4 text-center">
+        <h3 class="mb-3">Log Out</h3>
+        <p class="text-muted">Вы уверены, что хотите выйти из аккаунта?</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Выйти</button>
+            <a href="{% url 'blog:article_list' %}" class="btn btn-outline-secondary ms-2">Отмена</a>
+        </form>
+    </div>
+</div>
+</div>
+{% endblock %}
